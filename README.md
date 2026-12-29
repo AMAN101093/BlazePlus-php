@@ -1,48 +1,69 @@
 # BlazePlus
 
-Internal employee directory with admin-gated signup, department chat room placeholders, and level-based (employee/manager/senior) contact visibility.
+BlazePlus is a PHP and MySQL-based employee management and internal communication application. It is designed to help an organisation manage employee accounts, department information, announcements, and employee requests through separate employee and admin areas.
 
-## Setup
+## Features
 
-1. Import the schema:
-   ```
-   mysql -u root -p < schema.sql
-   ```
-2. Open `config.php` and set your DB credentials (default assumes `root` / no password / `localhost`).
-3. Point your local PHP server at this folder, e.g.:
-   ```
-   php -S localhost:8000
-   ```
-4. Visit `http://localhost:8000/signup.php`
+- Employee registration and sign-in.
+- Employee verification workflow with admin approval or rejection.
+- Employee directory with role-based contact visibility.
+- Department-specific pages and announcements.
+- Employee profiles.
+- Admin dashboard for reviewing verification requests.
+- Complaint handling and transfer-request workflows.
+- Department chat functionality implemented in the project backend.
 
-## Flow
+> Some parts of the application may require further setup or testing. Check the running application before assuming every feature is fully operational.
 
-1. **signup.php** → collects name, email, phone, password → inserted into `unverified` → redirects to `login.php`
-2. **login.php** → checks `banned` (blocks with contact message) → checks `users` (verified, logs straight in) → checks `unverified`:
-   - no `emp_no` yet → **verify.php**
-   - `emp_no` already submitted → **waiting.php**
-3. **verify.php** → collects emp_no, DOB, department, role → stamps `verify_submitted_at` → **waiting.php**
-4. **waiting.php** → shows a countdown (`VERIFY_TIMEOUT_MINUTES` in `config.php`, currently 5 — bump to 1440 for 24hr later) and polls `check_status.php` every 4s
-5. **Admin dashboard** (`admin/dashboard.php`) → lists everyone with a submitted `emp_no`, shows name/department/emp_no + "View details" modal → Accept / Reject
-   - Accept → row copied into `users` + `verify` (verified = verify + users, per spec), removed from `unverified`
-   - Reject → row copied into `banned` with a reason (default "unknown identity"), removed from `unverified`
-   - Timer expiry (checked on each poll) → row deleted from `unverified`, must sign up again
-6. **index.php** → directory grid (level-based visibility), Transfers section (placeholder), 4 chat room cards per department (placeholders — not built yet)
+## Tech stack
 
-## Admin login
+- PHP
+- MySQL
+- HTML and CSS
+- JavaScript
+- Python configuration file is also present in the repository; the main application setup described here uses PHP and MySQL.
 
-Separate login at `admin/login.php`.
-Seeded credentials (in `schema.sql`): username `admin`, password `Admin@123`.
+## Requirements
 
-## Not built yet (flagged, not faked)
+- PHP 8.x with the `mysqli` extension enabled
+- MySQL or MariaDB
+- XAMPP, WAMP, MAMP, or another local PHP/MySQL environment
+- A modern web browser
 
-- Actual chat room functionality (Discord-style rooms) — UI cards exist, marked "Coming soon"
-- Transfers module — placeholder only
-- Request-a-call feature — future scope, not started
-- Manager's own hide/visibility rule — spec never defined whether managers can hide from employees below them, so managers are currently always fully visible
+## Installation (XAMPP)
 
-## Notes
+1. Install and open XAMPP.
+2. Start **Apache** and **MySQL**.
+3. Copy the `blazeplus` project folder into XAMPP's `htdocs` directory.
+4. Open phpMyAdmin at `http://localhost/phpmyadmin`.
+5. Import the `schema.sql` file. It creates the `blazeplus` database and its tables.
+6. Copy `config.example.php` and name the copy `config.php`.
+7. Open `config.php` and set the database host, username, password, and database name to match your local MySQL setup.
+8. Visit `http://localhost/blazeplus/signup.php` in your browser.
 
-- Passwords hashed with PHP `password_hash()` / verified with `password_verify()`.
-- Department and role are locked after `verify.php` — not editable from the profile (per spec, since chat rooms depend on them).
-- `hide_contact` in `users` table lets employees/seniors hide their phone from same-level peers (per your level rules). Not yet exposed as a profile toggle UI — add a settings page to let users flip this column.
+If you use a different local server, make sure its document root points to the project folder and that PHP can connect to your MySQL database.
+
+## Configuration
+
+Database settings are stored in `config.php`. This file should contain your local credentials and **must not be committed to a public repository**. The repository should contain `config.example.php` as the setup template instead.
+
+Do not commit API keys, passwords, private user data, session files, or runtime uploads.
+
+## Admin access
+
+The supplied database schema includes a seeded admin account for local development. Change or replace the default admin credentials before using the application beyond a local test environment. Never reuse development credentials on a live deployment.
+
+## Project status
+
+BlazePlus is a development project. The repository contains the application source code and database schema. It is intended to be run locally; a public live backend is not included as part of this repository's setup.
+
+## Project links
+
+- **Know more about BlazePlus:** https://blaze-plus.vercel.app/
+- **Want to test it? Try the demo:** https://blaze-plus-demo.vercel.app/
+
+The demo showcases the frontend interface and should not be treated as proof that the live database or backend services are connected.
+
+## Author
+
+Developed by Aman Bhatt.
